@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>نرخی دراوه کان</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #0e0e0e;
+    --surface: #181818;
+    --border: #2a2a2a;
+    --text: #f0f0f0;
+    --muted: #888;
+    --green: #00c853;
+    --red: #ff3d3d;
+    --green-bg: #00c853;
+    --red-bg: #ff3d3d;
+    --accent: #1a1a1a;
+    --pill-bg: #222;
+    --pill-active: #fff;
+    --pill-active-text: #000;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 18px 10px;
+    position: relative;
+  }
+  .header-logo {
+    position: absolute;
+    left: 18px;
+    width: 36px; height: 36px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  /* FILTER PILLS */
+  .filters {
+    display: flex;
+    gap: 8px;
+    padding: 6px 18px 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .pill {
+    flex-shrink: 0;
+    padding: 7px 16px;
+    border-radius: 50px;
+    border: 1.5px solid var(--border);
+    font-size: 13px;
+    font-weight: 500;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .pill.active {
+    background: var(--pill-active);
+    color: var(--pill-active-text);
+    border-color: var(--pill-active);
+    font-weight: 700;
+  }
+  .pill:hover:not(.active) { border-color: #555; color: var(--text); }
+
+  /* MARKET LIST */
+  .market-list {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 0 0 80px;
+  }
+  .market-list::-webkit-scrollbar { display: none; }
+
+  .market-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .market-item:active { background: var(--surface); }
+
+  /* LEFT: price block */
+  .price-block {
+    min-width: 110px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .price-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .price-val.badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 15px;
+    color: #fff;
+  }
+  .price-val.badge.green { background: var(--green-bg); }
+  .price-val.badge.red { background: var(--red-bg); }
+
+  .price-change {
+    display: flex;
+    gap: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .pct.green { color: var(--green); }
+  .pct.red { color: var(--red); }
+  .diff.green { color: var(--green); }
+  .diff.red { color: var(--red); }
+
+  /* MIDDLE: sparkline */
+  .sparkline-wrap {
+    flex: 1;
+    height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .sparkline-wrap svg { width: 100%; height: 44px; }
+
+  /* RIGHT: name + icon */
+  .name-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    min-width: 90px;
+    text-align: right;
+  }
+  .asset-time {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .asset-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .asset-name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .asset-sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .asset-icon {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .icon-gold { background: linear-gradient(135deg, #f5c842, #e8a200); }
+  .icon-usd  { background: linear-gradient(135deg, #3c6fe0, #1a44b8); }
+  .icon-eur  { background: linear-gradient(135deg, #2155b0, #1340a0); }
+  .icon-bist { background: linear-gradient(135deg, #00b4d8, #0077b6); }
+  .icon-oil  { background: linear-gradient(135deg, #444, #222); }
+  .icon-silver { background: linear-gradient(135deg, #aaa, #777); }
+  .icon-ons  { background: linear-gradient(135deg, #d4a017, #b8860b); }
+  .icon-quarter { background: linear-gradient(135deg, #f5c842, #e8a200); }
+  .icon-silvons { background: linear-gradient(135deg, #aaa, #777); }
+  .icon-aselsan { background: linear-gradient(135deg, #1a6bc9, #0d4fa0); }
+  .icon-astor { background: linear-gradient(135deg, #e63946, #a00); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: #111;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 8px 0 16px;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 4px 0;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-item.active { color: #fff; }
+  .nav-item svg { width: 22px; height: 22px; }
+
+  /* LIVE DOT */
+  .live-dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 4px;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; transform: scale(1); }
+    50% { opacity:0.4; transform: scale(0.8); }
+  }
+
+  /* FADE IN */
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .market-item {
+    animation: fadeSlide 0.3s ease both;
+  }
+  .market-item:nth-child(1)  { animation-delay: 0.03s; }
+  .market-item:nth-child(2)  { animation-delay: 0.06s; }
+  .market-item:nth-child(3)  { animation-delay: 0.09s; }
+  .market-item:nth-child(4)  { animation-delay: 0.12s; }
+  .market-item:nth-child(5)  { animation-delay: 0.15s; }
+  .market-item:nth-child(6)  { animation-delay: 0.18s; }
+  .market-item:nth-child(7)  { animation-delay: 0.21s; }
+  .market-item:nth-child(8)  { animation-delay: 0.24s; }
+  .market-item:nth-child(9)  { animation-delay: 0.27s; }
+  .market-item:nth-child(10) { animation-delay: 0.30s; }
+  .market-item:nth-child(11) { animation-delay: 0.33s; }
+</style>
+</head>
+<body>
+
+
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">📊</div>
+  <h1>نرخی دراوه کان</h1>
+</div>
+
+<!-- FILTER PILLS -->
+<div class="filters">
+  <div class="pill active" onclick="filterPill(this,'دراو')">دراو</div>
+</div>
+
+<!-- MARKET LIST -->
+<div class="market-list" id="marketList"></div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item">
+    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
+    </svg>
+    Menü
+  </div>
+  <div class="nav-item active">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+    </svg>
+    Piyasalar
+  </div>
+
+</div>
+
+<script>
+const markets = [
+  {
+    name: 'ئالتون', sub: 'Gram Altın', icon: '🥇', iconClass: 'icon-gold',
+    price: '6.831,02', badge: true, color: 'green',
+    pct: '+%3,10', diff: '+205,39',
+    time: '٢٢:٢٥',
+    spark: [60,62,65,63,68,72,75,70,74,78,80,85,82,88,92,90,95,98,96,100]
+  },
+  {
+    name: 'دۆلار', sub: 'Amerikan Doları', icon: '🇺🇸', iconClass: 'icon-usd',
+    price: '45,2082', badge: false, color: 'red',
+    pct: '%-0,04', diff: '-0,02',
+    time: '٢٢:٢٥',
+    spark: [80,82,79,83,85,84,80,76,78,72,70,74,68,65,67,63,60,64,58,55]
+  },
+  {
+    name: 'یۆرۆ', sub: 'Euro', icon: '🇪🇺', iconClass: 'icon-eur',
+    price: '53,1843', badge: false, color: 'green',
+    pct: '+%0,50', diff: '+0,26',
+    time: '٢٢:٢٥',
+    spark: [55,58,60,57,62,65,68,66,70,72,68,74,76,78,75,80,82,80,85,88]
+  },
+
+  {
+    name: 'Brent Petrol', sub: 'Brent Petrol', icon: '🛢️', iconClass: 'icon-oil',
+    price: '$105,77', badge: true, color: 'red',
+    pct: '%-8,31', diff: '-9,59',
+    time: '٢٢:٢٥',
+    spark: [90,88,85,83,80,76,79,74,70,68,65,67,62,58,55,52,50,53,48,45]
+  },
+
+  {
+    name: 'Ons Altın', sub: 'Ons Altın', icon: '🪙', iconClass: 'icon-ons',
+    price: '$4.699,50', badge: true, color: 'green',
+    pct: '+%3,13', diff: '+142,63',
+    time: '٢٢:٢٥',
+    spark: [55,58,62,65,68,70,72,75,78,80,82,85,83,88,90,92,95,93,97,100]
+  },
+
+
+
+
+];
+
+function makeSpark(data, color) {
+  const W = 100, H = 44, pad = 4;
+  const min = Math.min(...data), max = Math.max(...data);
+  const range = max - min || 1;
+  const pts = data.map((v, i) => {
+    const x = (i / (data.length - 1)) * W;
+    const y = H - pad - ((v - min) / range) * (H - pad * 2);
+    return `${x},${y}`;
+  });
+  const stroke = color === 'green' ? '#00c853' : '#ff3d3d';
+  const fill1 = color === 'green' ? '#00c85340' : '#ff3d3d40';
+  const fill2 = color === 'green' ? '#00c85305' : '#ff3d3d05';
+  const areaPath = `M${pts[0]} L${pts.join(' L')} L${W},${H} L0,${H} Z`;
+  const linePath = `M${pts.join(' L')}`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="g${color}${Math.random().toString(36).slice(2)}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${fill1}"/>
+        <stop offset="100%" stop-color="${fill2}"/>
+      </linearGradient>
+    </defs>
+    <path d="${areaPath}" fill="url(#g${color}${Math.random().toString(36).slice(2)})" stroke="none"/>
+    <path d="${linePath}" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function renderMarkets() {
+  const list = document.getElementById('marketList');
+  list.innerHTML = markets.map(m => {
+    const isText = m.icon.length <= 2 && !/\p{Emoji}/u.test(m.icon);
+    const iconHTML = isText
+      ? `<div class="asset-icon ${m.iconClass}" style="color:#fff;font-family:'IBM Plex Sans',sans-serif;font-size:14px;font-weight:700;">${m.icon}</div>`
+      : `<div class="asset-icon ${m.iconClass}">${m.icon}</div>`;
+
+    return `<div class="market-item">
+      <div class="price-block">
+        ${m.badge
+          ? `<span class="price-val badge ${m.color}">${m.price}</span>`
+          : `<span class="price-val">${m.price}</span>`}
+        <div class="price-change">
+          <span class="pct ${m.color}">${m.pct}</span>
+          <span class="diff ${m.color}">${m.diff}</span>
+        </div>
+      </div>
+      <div class="sparkline-wrap">${makeSpark(m.spark, m.color)}</div>
+      <div class="name-block">
+        <div class="asset-time"><span class="live-dot"></span>${m.time}</div>
+        <div class="asset-row">
+          <div style="text-align:right;">
+            <div class="asset-name">${m.name}</div>
+            <div class="asset-sub">${m.sub}</div>
+          </div>
+          ${iconHTML}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterPill(el, cat) {
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+renderMarkets();
+
+// Simulate live price updates
+setInterval(() => {
+  markets.forEach(m => {
+    const num = parseFloat(m.price.replace(/[$,\.]/g, '').replace(',', '.'));
+    const change = (Math.random() - 0.5) * 0.4;
+    m.spark.push(m.spark[m.spark.length - 1] + change);
+    if (m.spark.length > 30) m.spark.shift();
+  });
+  renderMarkets();
+}, 4000);
+</script>
+</body>
+</html>
